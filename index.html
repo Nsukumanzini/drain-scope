@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111617"><link rel="icon" href="data:,"><title>DrainScope Lab — Rover Simulator</title></head>
+<body data-screen="simulator">
+<header class="top"><div class="brand"><span class="brand-mark">◎</span><div><strong>DrainScope<span> Lab</span></strong><small>PIPE INSPECTION SIMULATOR</small></div></div><label class="scenario"><span>SCENARIO</span><select id="scenario" aria-label="Scenario"></select></label><div class="top-right"><a class="screen-link" href="#dashboard">Issues <span id="simCount">0</span></a><button id="newRun" title="Reset and start a new run">↻ <span>New run</span></button></div></header>
+<main>
+<section class="operations" aria-label="Rover operations">
+<div class="frame">
+<div class="feedbar"><div><i></i> <strong>ROVER FEED</strong><span id="renderMode">WEBGL / REAL TIME</span></div><div class="feed-actions"><button id="takePhoto" type="button" title="Capture and tag evidence (P)">Photo</button><button id="linkToggle" type="button" title="Test the simulated tether connection" aria-label="Test connection loss">Link online</button><button id="soundToggle" type="button" aria-label="Sound" aria-pressed="true">Sound on</button></div></div>
+<div id="viewport">
+<div id="world"></div><div id="markers"></div><div id="droplets" aria-hidden="true"></div>
+<div class="feed-label"><span id="camCode">CAM 01</span><strong id="camName">CHASE VIEW</strong></div>
+<div id="hazard" role="status"></div><div id="safetyAlert" role="status"></div><div id="toolStatus" role="status"></div><div class="reticle" aria-hidden="true"></div>
+<div class="feed-bottom"><span id="feedClock">00:00</span><span id="viewHint">Drag to look <b>·</b> C to switch camera</span></div>
+</div>
+<div class="telemetry">
+<div><small>ENTRY DISTANCE</small><strong id="distance">0.00 <em>m</em></strong></div>
+<div><small>SPEED</small><strong id="speed">0.00 <em>m/s</em></strong></div>
+<div><small>GRIP STATUS</small><strong id="gripStatus">Floor</strong></div>
+<div><small>ROLL</small><strong id="roll">0°</strong></div><div><small>CAMERA SEAL</small><strong class="seal">Simulated</strong></div>
+</div>
+</div>
+<section class="controls panel"><div class="control-info"><h2>Drive controls</h2><small>W A S D / ARROW KEYS</small></div>
+<div class="drive" aria-label="Directional controls"><button data-drive="left" aria-label="Steer left">←</button><button data-drive="forward" aria-label="Drive forward">↑</button><button data-drive="reverse" aria-label="Reverse">↓</button><button data-drive="right" aria-label="Steer right">→</button></div>
+<div class="actions"><button id="stop" title="Stop (Space)">■ <span>Stop</span></button><button id="camera" title="Switch camera (C)">▣ <span>Camera</span></button><button id="cleanup" title="Operate cleanup arm (E)" disabled>Cleanup arm</button><label class="grip"><span>Wall grip <small>SIM</small></span><select id="grip" aria-label="Simulated wall grip"><option value="auto">Auto</option><option value="off">Off</option><option value="manual">Manual</option></select></label></div>
+</section>
+</section>
+<section id="dashboard" class="dashboard" aria-labelledby="dashboardTitle" hidden>
+  <header class="dashboard-nav">
+    <div class="brand"><span class="brand-mark">◎</span><strong>DrainScope<span> Lab</span></strong></div>
+    <a class="return-link" href="#simulator">Back to simulator</a>
+  </header>
+  <div class="dashboard-content">
+    <div class="dashboard-heading">
+      <div><p class="dashboard-kicker">INSPECTION WORKSPACE</p><h1 id="dashboardTitle" tabindex="-1">Inspection log</h1><p id="runMeta"></p></div>
+      <button id="export" disabled>Export CSV</button>
+    </div>
+    <div class="summary" aria-label="Run summary">
+      <div><span>Recorded issues</span><strong id="summaryCount">0</strong></div>
+      <div><span>Needs maintenance</span><strong id="summarySerious">0</strong></div>
+      <div><span>Rover position</span><strong id="summaryDistance">0.00 m</strong></div>
+    </div>
+    <div class="dashboard-grid">
+      <section class="panel workspace" aria-label="Inspection records">
+        <div class="tabs" aria-label="Inspection views"><button data-tab="findings" class="active">Findings <span id="count">0</span></button><button data-tab="evidence">Evidence <span id="photoCount">0</span></button><button data-tab="timeline">Timeline</button><button data-tab="report">Report</button></div>
+        <div id="tabBody"></div>
+      </section>
+      <section class="panel route"><div class="route-head"><h2>Pipe map</h2><small id="routeMeta"></small></div><div class="map" id="map"></div><div class="route-foot"><span>ENTRY / 0 m</span><span id="routeEnd"></span></div></section>
+    </div>
+    <footer class="dashboard-footer">Simulated data · Saved in this browser</footer>
+  </div>
+</section>
+</main>
+<dialog id="evidenceDialog" aria-labelledby="evidenceTitle">
+  <form id="evidenceForm">
+    <header><h2 id="evidenceTitle">Capture evidence</h2><button id="cancelPhoto" type="button" aria-label="Cancel photo">×</button></header>
+    <img id="photoPreview" alt="Captured simulator view">
+    <p id="photoPosition"></p>
+    <label>Finding<select id="photoFinding"></select></label>
+    <div id="manualFields">
+      <label>Tag<select id="manualType"><option>Observation</option><option>Suspected grease</option><option>Debris / object</option><option>Wall crack</option><option>Suspected leak</option><option>Damaged joint</option><option>Full blockage</option></select></label>
+      <label>Defect distance (m)<input id="manualDistance" type="number" min="0" step="0.01" required></label>
+    </div>
+    <div class="photo-fields">
+      <label>Pipe position<select id="photoClock"><option value="">Unspecified</option></select></label>
+      <label>Photo stage<select id="photoStage"><option>Inspection</option><option>Before cleanup</option><option>After cleanup</option></select></label>
+    </div>
+    <label>Operator note<textarea id="photoNote" rows="2" maxlength="400"></textarea></label>
+    <p id="photoError" role="status"></p>
+    <button id="savePhoto" type="submit">Save evidence</button>
+  </form>
+</dialog>
+<script type="module" src="/src/app.js"></script>
+</body></html>

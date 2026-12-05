@@ -1,0 +1,14 @@
+{
+  "dependencies": {
+    "three": "^0.187.0",
+    "vite": "^8.4.1"
+  },
+  "name": "drainscope-lab",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 3000 --strictPort",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 3000 --strictPort"
+  }
+}
